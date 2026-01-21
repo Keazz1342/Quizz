@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Test-Webdesign (Lesson Practice)</title>
+  <style>
+    :root{
+      --bg:#0b1220; --muted:#93a4c7; --text:#e8eeff;
+      --border:rgba(255,255,255,.10); --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(96,165,250,.25), transparent 60%),
+        radial-gradient(900px 500px at 80% 10%, rgba(34,197,94,.18), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:20px;
+    }
+    .app{
+      width:min(900px,100%);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      padding:18px 22px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      background:rgba(18,27,46,.55);
+      backdrop-filter:blur(8px);
+    }
+    header .title{font-weight:700;letter-spacing:.2px}
+    header .meta{
+      color:var(--muted);
+      font-size:14px;
+      display:flex;
+      gap:14px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid var(--border);
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.03);
+    }
+    main{padding:22px}
+    .card{
+      background:rgba(18,27,46,.65);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px;
+    }
+    .screen{display:none}
+    .screen.active{display:block}
+    .start h1{margin:0 0 10px;font-size:28px}
+    .start p{margin:0 0 14px;color:var(--muted);line-height:1.5}
+    .btn-row{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:0;
+      padding:12px 14px;
+      border-radius:12px;
+      font-weight:650;
+      cursor:pointer;
+      color:var(--text);
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      transition:transform .06s ease, background .18s ease, border-color .18s ease;
+    }
+    button:hover{background:rgba(255,255,255,.10)}
+    button:active{transform:translateY(1px)}
+    button.primary{
+      background:linear-gradient(180deg, rgba(96,165,250,.28), rgba(96,165,250,.12));
+      border-color:rgba(96,165,250,.40);
+    }
+    button.primary:hover{background:rgba(96,165,250,.22)}
+    button:disabled{opacity:.55;cursor:not-allowed}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width:720px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .lesson-btn{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      text-align:left;
+      width:100%;
+      padding:14px;
+      border-radius:14px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+    }
+    .lesson-btn:hover{background:rgba(255,255,255,.07)}
+    .lesson-btn .sub{color:var(--muted);font-size:13px;font-weight:500}
+
+    .q-title{font-size:18px;margin:0 0 14px;line-height:1.35}
+    .choices{display:grid;gap:10px;margin-top:10px}
+    .choice{
+      text-align:left;
+      padding:12px 14px;
+      border-radius:14px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .choice:hover{background:rgba(255,255,255,.07)}
+    .choice .label{
+      width:28px;height:28px;border-radius:9px;
+      display:grid;place-items:center;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      flex:0 0 auto;
+      font-weight:700;
+      color:var(--muted);
+    }
+    .choice.correct{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.12)}
+    .choice.correct .label{border-color:rgba(34,197,94,.55);color:#c7f9d6;background:rgba(34,197,94,.18)}
+    .choice.wrong{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.10)}
+    .choice.wrong .label{border-color:rgba(239,68,68,.55);color:#ffd1d1;background:rgba(239,68,68,.16)}
+    .feedback{margin-top:12px;color:var(--muted);min-height:22px}
+    .bar{
+      height:10px;border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      overflow:hidden;margin-top:12px;
+    }
+    .bar>div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, rgba(96,165,250,.9), rgba(34,197,94,.9));
+      border-radius:999px;
+      transition:width .25s ease;
+    }
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="title">Lesson Practice Quiz</div>
+      <div class="meta">
+        <span class="pill" id="lessonPill">Lesson: -</span>
+        <span class="pill" id="progressPill">Progress: 0/0</span>
+        <span class="pill" id="scorePill">Score: 0</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- START / LESSON LIST -->
+      <section class="screen start active">
+        <div class="card">
+          <h1>Choose a lesson to practice</h1>
+          <p>Each lesson has <b>10 questions</b>. Pick one to start.</p>
+
+          <div class="grid" id="lessonGrid"></div>
+
+          <div class="btn-row" style="margin-top:16px;">
+            <button id="allBtn" class="primary">Practice All Lessons</button>
+          </div>
+
+          <p class="small" style="margin-top:10px;">
+            Tip: Use <b>Shuffle</b> to randomize questions inside the selected lesson.
+          </p>
+        </div>
+      </section>
+
+      <!-- QUIZ SCREEN -->
+      <section class="screen quiz">
+        <div class="card">
+          <h2 class="q-title" id="questionText">Question</h2>
+          <div class="choices" id="choices"></div>
+          <div class="feedback" id="feedback"></div>
+
+          <div class="btn-row">
+            <button id="nextBtn" class="primary" disabled>Next</button>
+            <button id="shuffleBtn">Shuffle</button>
+            <button id="restartBtn">Restart Lesson</button>
+            <button id="backBtn">Back to Lessons</button>
+          </div>
+
+          <div class="bar" aria-label="progress bar">
+            <div id="progressBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULT SCREEN -->
+      <section class="screen result">
+        <div class="card">
+          <h2 id="resultTitle">Your Results</h2>
+          <p id="resultText"></p>
+          <div class="btn-row">
+            <button class="primary" id="playAgainBtn">Play Again</button>
+            <button id="backToLessonsBtn">Back to Lessons</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ✅ Each lesson has 10 questions.
+    // ✅ Correct answer can be A, B, C, OR D (answerIndex 0..3).
+
+    const LESSONS = {
+      "UI Design": [
+        { question:"What is the main goal of good UI design?", choices:["To make pages look complex","To improve user experience and usability","To focus only on animations","To replace UX design"], answerIndex:1 },
+        { question:"Which principle helps users feel familiar across different pages?", choices:["Contrast","Consistency","Decoration","Random layouts"], answerIndex:1 },
+        { question:"What is visual hierarchy mainly used for?", choices:["To add more colors","To guide user attention","To reduce code","To remove spacing"], answerIndex:1 },
+        { question:"Which improves accessibility the most?", choices:["Low contrast text","Tiny buttons","Only icons without text","Clear labels and readable fonts"], answerIndex:3 },
+        { question:"Which option is an example of good UI feedback?", choices:["No message after clicking submit","A loading spinner while saving","Hidden buttons","Unreadable tiny text"], answerIndex:1 },
+        { question:"Which is the best example of consistency?", choices:["Different button styles on every page","Same button style across the site","Random font sizes each section","Changing layout every scroll"], answerIndex:1 },
+        { question:"Good contrast helps users mainly by:", choices:["Making code shorter","Improving readability","Adding animations","Reducing images"], answerIndex:1 },
+        { question:"Which is best for touch-friendly UI?", choices:["Tiny buttons","Buttons with enough spacing","Only text links","No padding"], answerIndex:1 },
+        { question:"What does 'affordance' mean in UI?", choices:["A design that suggests how to use it","A type of database","A CSS framework","A JavaScript event"], answerIndex:0 },
+        { question:"Which is a common UI mistake?", choices:["Clear labels","Good spacing","Predictable navigation","Too many different fonts"], answerIndex:3 }
+      ],
+
+      "HTML": [
+        { question:"What is HTML mainly used for?", choices:["Styling web pages","Making pages interactive","Structuring web page content","Managing databases"], answerIndex:2 },
+        { question:"Which tag is used to create a hyperlink?", choices:["<link>","<a>","<href>","<url>"], answerIndex:1 },
+        { question:"Which tag is best for the main content of a page?", choices:["<main>","<head>","<meta>","<title>"], answerIndex:0 },
+        { question:"Which attribute is important for image accessibility?", choices:["alt","href","rel","target"], answerIndex:0 },
+        { question:"Which tag is semantic and typically contains navigation links?", choices:["<div>","<section>","<nav>","<span>"], answerIndex:2 },
+        { question:"Which tag is used for the largest heading?", choices:["<h6>","<h3>","<heading>","<h1>"], answerIndex:3 },
+        { question:"What does the <title> tag control?", choices:["Main content","Page title in browser tab","Page background","Font size"], answerIndex:1 },
+        { question:"Which element groups form fields and adds a caption?", choices:["<group>","<fieldset>","<formgroup>","<legend>"], answerIndex:1 },
+        { question:"Which attribute tells where a form sends data?", choices:["action","method","target","name"], answerIndex:0 },
+        { question:"Which is correct HTML for a line break?", choices:["<break>","<lb>","<br>","</br>"], answerIndex:2 }
+      ],
+
+      "CSS Basics": [
+        { question:"Which parts make up the CSS box model?", choices:["Content, padding, border, margin","Width, height, color, font","Header, body, footer, section","Row, column, gap, grid"], answerIndex:0 },
+        { question:"Which CSS property changes text color?", choices:["font-style","color","background","text-align"], answerIndex:1 },
+        { question:"What does padding do?", choices:["Space outside the border","Space inside the border","Adds shadow","Changes font size"], answerIndex:1 },
+        { question:"Which unit is relative to the root font size?", choices:["px","cm","pt","rem"], answerIndex:3 },
+        { question:"Which property centers inline text inside a block?", choices:["text-align: center","justify-content: center","align-items: center","place-items: center"], answerIndex:0 },
+        { question:"Which property adds space outside the border?", choices:["padding","margin","gap","outline"], answerIndex:1 },
+        { question:"Which selector targets a class named box?", choices:["#box",".box","box","*box"], answerIndex:1 },
+        { question:"Which selector targets an element with id='main'?", choices:[".main","#main","main#","*main"], answerIndex:1 },
+        { question:"Which property changes background color?", choices:["bg-color","color","background-color","background-text"], answerIndex:2 },
+        { question:"Which is correct to make an element 100% wide?", choices:["width: 100%","width: full","size: 100%","stretch: 100%"], answerIndex:0 }
+      ],
+
+      "CSS Flex": [
+        { question:"Flexbox is best used for:", choices:["Creating database tables","One-dimensional layouts (row or column)","Two-dimensional page layouts","Writing animations"], answerIndex:1 },
+        { question:"Which property changes the direction of flex items?", choices:["flex-wrap","flex-direction","align-items","gap"], answerIndex:1 },
+        { question:"Which property controls spacing along the main axis?", choices:["align-items","justify-content","align-content","order"], answerIndex:1 },
+        { question:"Which value centers items horizontally in a row flex container?", choices:["align-items: center","flex-wrap: center","order: center","justify-content: center"], answerIndex:3 },
+        { question:"Which property lets items wrap to a new line when there isn’t space?", choices:["flex-wrap","justify-content","flex-basis","align-content"], answerIndex:0 },
+        { question:"Which property aligns items on the cross axis?", choices:["align-items","justify-content","gap","order"], answerIndex:0 },
+        { question:"What does gap do in flex?", choices:["Adds border","Adds space between items","Changes font","Adds margin to body"], answerIndex:1 },
+        { question:"Which is a flex container?", choices:["display: block","display: flex","display: grid","display: inline"], answerIndex:1 },
+        { question:"Which value makes items go vertically?", choices:["flex-direction: column","flex-direction: row","justify-content: column","align-items: column"], answerIndex:0 },
+        { question:"Which property changes an item’s order?", choices:["order","z-index","position","float"], answerIndex:0 }
+      ],
+
+      "CSS Grid": [
+        { question:"Main difference between Grid and Flexbox?", choices:["Grid for text only","Grid is 2D, Flexbox is 1D","Flexbox replaces Grid","Grid cannot be responsive"], answerIndex:1 },
+        { question:"Which property defines columns in a grid?", choices:["grid-template-columns","grid-columns","template-columns","grid-col"], answerIndex:0 },
+        { question:"Which is best for full page rows+columns layout?", choices:["Grid","Flexbox","Float","Inline-block"], answerIndex:0 },
+        { question:"What does 'gap' do in CSS Grid?", choices:["Adds border","Adds spacing between grid items","Changes background","Centers items"], answerIndex:1 },
+        { question:"Which property places an item into a named area?", choices:["grid-area","grid-position","grid-template-gap","grid-flow"], answerIndex:0 },
+        { question:"Which property sets rows in a grid?", choices:["grid-template-rows","grid-rows","template-rows","grid-row-size"], answerIndex:0 },
+        { question:"Which creates a grid container?", choices:["display: flex","display: block","display: grid","display: inline"], answerIndex:2 },
+        { question:"What does fr mean in grid?", choices:["Fixed ratio unit","A fraction of free space","Font related","Frame rate"], answerIndex:1 },
+        { question:"Which property auto places items by row/column?", choices:["grid-auto-flow","grid-flow-auto","grid-align","auto-grid"], answerIndex:0 },
+        { question:"Which is a 3-column grid?", choices:["grid-template-columns: 1fr 1fr 1fr","grid-columns: 3","columns: 3fr","grid: 3"], answerIndex:0 }
+      ],
+
+      "Responsiveness + Forms": [
+        { question:"Responsive web design means:", choices:["Websites load faster","Websites adapt to different screen sizes","Websites use JavaScript","Websites use animations"], answerIndex:1 },
+        { question:"Most used tool to adjust styles for screen sizes:", choices:["Media queries","HTML tags","Console logs","DOM events"], answerIndex:0 },
+        { question:"Recommended approach:", choices:["Desktop-first always","Mobile-first design","No breakpoints","Only fixed width"], answerIndex:1 },
+        { question:"Main purpose of HTML forms:", choices:["Display images","Collect user input","Style web pages","Create layouts"], answerIndex:1 },
+        { question:"Input type that hides typed characters:", choices:["text","email","number","password"], answerIndex:3 },
+        { question:"Which meta tag helps responsive layout?", choices:["charset","viewport","title","http-equiv"], answerIndex:1 },
+        { question:"Which unit is good for responsive text?", choices:["px only","rem","cm","pt"], answerIndex:1 },
+        { question:"Which tag connects text to input (accessibility)?", choices:["<p>","<label>","<span>","<small>"], answerIndex:1 },
+        { question:"Which input type validates email?", choices:["text","mail","email","type-email"], answerIndex:2 },
+        { question:"Which attribute makes an input required?", choices:["needed","required","must","validate"], answerIndex:1 }
+      ],
+
+      "Web Design": [
+        { question:"Why are layout, color, typography important together?", choices:["Reduce loading time","Make site interactive","Improve usability and clarity","Replace HTML and CSS"], answerIndex:2 },
+        { question:"Which improves readability most?", choices:["Very long lines","Good spacing & line-height","Using many fonts","Tiny font sizes"], answerIndex:1 },
+        { question:"Good color practice:", choices:["Unlimited bright colors","Consistent palette","Avoid contrast","Random colors per page"], answerIndex:1 },
+        { question:"Typography mainly affects:", choices:["Database speed","Input validation","Text readability and style","Server performance"], answerIndex:2 },
+        { question:"White space is used to:", choices:["Make pages heavier","Reduce clarity","Increase clutter","Improve focus and separation"], answerIndex:3 },
+        { question:"A common layout technique is:", choices:["Grid/Flex","SQL joins","API routing","Git branching"], answerIndex:0 },
+        { question:"Good typography usually includes:", choices:["Many font families","Readable font size","Tiny text","No spacing"], answerIndex:1 },
+        { question:"Which improves visual hierarchy?", choices:["Same size everywhere","Using size and contrast","Random alignment","No headings"], answerIndex:1 },
+        { question:"Which is best for consistent spacing?", choices:["Random margins","Design system spacing scale","No padding","Only br tags"], answerIndex:1 },
+        { question:"Good design should be:", choices:["Confusing","Hard to scan","Clear and consistent","Only decorative"], answerIndex:2 }
+      ],
+
+      "Tailwind": [
+        { question:"Utility-first in Tailwind means:", choices:["Custom CSS only","JS styling","Small reusable utility classes","Inline styles only"], answerIndex:2 },
+        { question:"Class that adds padding:", choices:["pd-4","p-4","pad-4","padding-4"], answerIndex:1 },
+        { question:"Class for center text:", choices:["center-text","text-mid","text-center","align-text-center"], answerIndex:2 },
+        { question:"Class that rounds corners:", choices:["rounded","radius","corner-round","round-corner"], answerIndex:0 },
+        { question:"Class that creates flex container:", choices:["grid","block","inline","flex"], answerIndex:3 },
+        { question:"Class that makes text white:", choices:["text-white","white-text","font-white","color-white"], answerIndex:0 },
+        { question:"Class for background blue:", choices:["bg-blue-500","blue-bg","background-blue","bg:blue"], answerIndex:0 },
+        { question:"Class for margin top 4:", choices:["mt-4","m-top-4","margin-top:4","top-m-4"], answerIndex:0 },
+        { question:"Class for a 2-column grid:", choices:["grid-cols-2","cols-2","grid-2","gridcol-2"], answerIndex:0 },
+        { question:"Hover variant example:", choices:["hover:bg-blue-500","bg-blue-500:hover","hover-blue","onhover:bg-blue"], answerIndex:0 }
+      ],
+
+      "JS Syntax": [
+        { question:"Keyword for value that should not change:", choices:["var","let","const","function"], answerIndex:2 },
+        { question:"Strict equality operator:", choices:["==","!=","=","==="], answerIndex:3 },
+        { question:"typeof 10 returns:", choices:["number","int","string","float"], answerIndex:0 },
+        { question:"Correct function syntax:", choices:["function myFunc() {}","func myFunc() {}","def myFunc() {}","fn myFunc() {}"], answerIndex:0 },
+        { question:"Loop that repeats while condition is true:", choices:["while","forEach","repeat","map"], answerIndex:0 },
+        { question:"Which creates an array?", choices:["{}","[]","()","<>"], answerIndex:1 },
+        { question:"Which logs to console?", choices:["print()","log.console()","console.log()","echo()"], answerIndex:2 },
+        { question:"Which is an if statement?", choices:["if x > 1 {}", "if (x > 1) {}", "if x > 1 then", "if: x > 1"], answerIndex:1 },
+        { question:"Which converts string to number?", choices:["Number('5')","String(5)","Int('5')","ToNumber('5')"], answerIndex:0 },
+        { question:"Which is a template literal?", choices:["'hello'","\"hello\"","`hello`","(hello)"], answerIndex:2 }
+      ],
+
+      "JS DOM": [
+        { question:"DOM is used for:", choices:["UI layouts","Storing data","Manipulating HTML elements","Writing CSS"], answerIndex:2 },
+        { question:"Select element by id:", choices:["querySelectorAll()","getElementById()","getElementsByClass()","selectId()"], answerIndex:1 },
+        { question:"Event when user clicks:", choices:["submit","hover","click","keydown"], answerIndex:2 },
+        { question:"Add class to element:", choices:["element.classList.add()","element.addClass()","element.className()","element.add.class()"], answerIndex:0 },
+        { question:"First match CSS selector:", choices:["find()","queryAll()","querySelector()","selectOne()"], answerIndex:2 },
+        { question:"Select many elements:", choices:["getElementById","querySelectorAll","querySelectorOne","selectMany"], answerIndex:1 },
+        { question:"Change text inside element:", choices:["el.textContent = 'Hi'","el.inner = 'Hi'","el.text = 'Hi'","el.html = 'Hi'"], answerIndex:0 },
+        { question:"Listen to an event:", choices:["addEventListener","onEvent","listen","eventAdd"], answerIndex:0 },
+        { question:"Prevent form refresh on submit:", choices:["stop()","preventDefault()","cancelSubmit()","returnNull()"], answerIndex:1 },
+        { question:"Change an element style:", choices:["el.css.color='red'","el.style.color='red'","el.styles='red'","el.color('red')"], answerIndex:1 }
+      ]
+    };
+
+    // ---------- UI: build lesson list ----------
+    const lessonGrid = document.getElementById("lessonGrid");
+    const allBtn = document.getElementById("allBtn");
+
+    const screens = {
+      start: document.querySelector(".screen.start"),
+      quiz: document.querySelector(".screen.quiz"),
+      result: document.querySelector(".screen.result")
+    };
+
+    const lessonPill = document.getElementById("lessonPill");
+    const progressPill = document.getElementById("progressPill");
+    const scorePill = document.getElementById("scorePill");
+    const progressBar = document.getElementById("progressBar");
+
+    const questionText = document.getElementById("questionText");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+
+    const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const backToLessonsBtn = document.getElementById("backToLessonsBtn");
+
+    // ---------- STATE ----------
+    let selectedLessonName = "";
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let locked = false;
+
+    function showScreen(name){
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function shuffle(arr){
+      for (let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function setLesson(name){
+      selectedLessonName = name;
+      lessonPill.textContent = `Lesson: ${name}`;
+      resetLesson();
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function setAllLessons(){
+      selectedLessonName = "All Lessons";
+      lessonPill.textContent = "Lesson: All Lessons";
+      // flatten all lessons into one big list
+      questions = Object.entries(LESSONS).flatMap(([lessonName, qs]) =>
+        qs.map(q => ({ ...q, topic: lessonName }))
+      );
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      updateHeader();
+      updateProgressBar();
+      nextBtn.disabled = true;
+      feedbackEl.textContent = "";
+      choicesEl.innerHTML = "";
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function resetLesson(){
+      const base = LESSONS[selectedLessonName] || [];
+      questions = base.map(q => ({ ...q, topic: selectedLessonName }));
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      updateHeader();
+      updateProgressBar();
+      nextBtn.disabled = true;
+      feedbackEl.textContent = "";
+      choicesEl.innerHTML = "";
+    }
+
+    function updateHeader(){
+      progressPill.textContent = `Progress: ${Math.min(currentIndex + 1, questions.length)}/${questions.length}`;
+      scorePill.textContent = `Score: ${score}`;
+    }
+
+    function updateProgressBar(){
+      const pct = questions.length ? (currentIndex / questions.length) * 100 : 0;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderQuestion(){
+      locked = false;
+      nextBtn.disabled = true;
+      feedbackEl.textContent = "";
+
+      const q = questions[currentIndex];
+      questionText.textContent = `${currentIndex + 1}. (${q.topic}) ${q.question}`;
+
+      choicesEl.innerHTML = "";
+      const labels = ["A","B","C","D"];
+
+      q.choices.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.type = "button";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "label";
+        labelSpan.textContent = labels[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = text;
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => choose(i, btn));
+        choicesEl.appendChild(btn);
+      });
+
+      updateHeader();
+      updateProgressBar();
+    }
+
+    function choose(choiceIndex, clickedBtn){
+      if (locked) return;
+      locked = true;
+
+      const q = questions[currentIndex];
+      const all = Array.from(document.querySelectorAll(".choice"));
+
+      const correctBtn = all[q.answerIndex];
+      const isCorrect = choiceIndex === q.answerIndex;
+
+      if (isCorrect){
+        score++;
+        feedbackEl.textContent = "✅ Correct!";
+      } else {
+        const correctText = q.choices[q.answerIndex];
+        feedbackEl.textContent = `❌ Wrong. Correct answer: ${correctText}`;
+      }
+
+      correctBtn.classList.add("correct");
+      if (!isCorrect) clickedBtn.classList.add("wrong");
+
+      all.forEach(b => (b.disabled = true));
+      nextBtn.disabled = false;
+      scorePill.textContent = `Score: ${score}`;
+    }
+
+    function next(){
+      currentIndex++;
+      if (currentIndex >= questions.length){
+        finish();
+        return;
+      }
+      renderQuestion();
+    }
+
+    function finish(){
+      showScreen("result");
+      progressBar.style.width = "100%";
+
+      const total = questions.length;
+      const pct = Math.round((score / total) * 100);
+
+      document.getElementById("resultTitle").textContent = `You scored ${score}/${total} (${pct}%)`;
+
+      let msg = "";
+      if (pct === 100) msg = "Perfect score! 🎉";
+      else if (pct >= 80) msg = "Great job! ✅";
+      else if (pct >= 50) msg = "Good effort 👍 Keep practicing!";
+      else msg = "No worries — practice more and you’ll improve fast 💪";
+
+      document.getElementById("resultText").textContent = msg;
+    }
+
+    // ---------- Build lesson buttons ----------
+    function buildLessonList(){
+      lessonGrid.innerHTML = "";
+      Object.keys(LESSONS).forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lesson-btn";
+        btn.innerHTML = `
+          <div>
+            <div style="font-weight:700">${name}</div>
+            <div class="sub">10 questions</div>
+          </div>
+          <div style="color: var(--muted); font-weight:700;">›</div>
+        `;
+        btn.addEventListener("click", () => setLesson(name));
+        lessonGrid.appendChild(btn);
+      });
+    }
+
+    // ---------- Events ----------
+    nextBtn.addEventListener("click", next);
+
+    shuffleBtn.addEventListener("click", () => {
+      questions = shuffle(questions);
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      feedbackEl.textContent = "";
+      choicesEl.innerHTML = "";
+      renderQuestion();
+      alert("Shuffled! Lesson restarted with random order.");
+    });
+
+    restartBtn.addEventListener("click", () => {
+      if (selectedLessonName === "All Lessons") {
+        setAllLessons();
+      } else {
+        resetLesson();
+        renderQuestion();
+      }
+    });
+
+    backBtn.addEventListener("click", () => {
+      lessonPill.textContent = "Lesson: -";
+      progressPill.textContent = "Progress: 0/0";
+      scorePill.textContent = "Score: 0";
+      progressBar.style.width = "0%";
+      showScreen("start");
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      if (selectedLessonName === "All Lessons") setAllLessons();
+      else setLesson(selectedLessonName);
+    });
+
+    backToLessonsBtn.addEventListener("click", () => {
+      lessonPill.textContent = "Lesson: -";
+      progressPill.textContent = "Progress: 0/0";
+      scorePill.textContent = "Score: 0";
+      progressBar.style.width = "0%";
+      showScreen("start");
+    });
+
+    allBtn.addEventListener("click", setAllLessons);
+
+    // init
+    buildLessonList();
+  </script>
+</body>
+</html>
